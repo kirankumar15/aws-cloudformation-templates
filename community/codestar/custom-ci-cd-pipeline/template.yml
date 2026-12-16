@@ -9,11 +9,11 @@ Parameters:
     Description: Name of the CodeCommit repository
   BuildDockerImage:
     Type: String
-    Default: aws/codebuild/ubuntu-base:14.04
+    Default: aws/codebuild/standard:7.0
     Description: Docker image to use for the build phase
   DeployDockerImage:
     Type: String
-    Default: aws/codebuild/ubuntu-base:14.04
+    Default: aws/codebuild/standard:7.0
     Description: Docker image to use for the deployment phase
 
 Resources:
