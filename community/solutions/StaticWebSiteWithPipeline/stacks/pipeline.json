@@ -96,7 +96,7 @@
                     "Description" : { "Fn::Sub": [ "StaticWebSite Build for ${Stack}", { "Stack": {"Ref" : "AWS::StackName" }} ]},
                     "Environment" : {
                         "Type": "LINUX_CONTAINER",
-                        "Image": "aws/codebuild/nodejs:10.1.0",
+                        "Image": "aws/codebuild/standard:7.0",
                         "ComputeType": "BUILD_GENERAL1_SMALL",
                         "EnvironmentVariables": [],
                         "PrivilegedMode": false
