@@ -64,14 +64,9 @@ Parameters:
     Default: 'false'
     AllowedValues: ['true', 'false']
     ConstraintDescription: must be true or false.
-Conditions:
-  Is-EC2-VPC: !Or [!Equals [!Ref 'AWS::Region', eu-central-1], !Equals [!Ref 'AWS::Region',
-      cn-north-1]]
-  Is-EC2-Classic: !Not [{Condition: Is-EC2-VPC}]
 Resources:
   DBEC2SecurityGroup:
     Type: AWS::EC2::SecurityGroup
-    Condition: Is-EC2-VPC
     Properties:
       GroupDescription: Open database for access
       SecurityGroupIngress:
@@ -79,13 +74,6 @@ Resources:
         FromPort: '3306'
         ToPort: '3306'
         SourceSecurityGroupName: !Ref 'EC2SecurityGroup'
-  DBSecurityGroup:
-    Type: AWS::RDS::DBSecurityGroup
-    Condition: Is-EC2-Classic
-    Properties:
-      DBSecurityGroupIngress:
-        EC2SecurityGroupName: !Ref 'EC2SecurityGroup'
-      GroupDescription: database access
   MasterDB:
     Type: AWS::RDS::DBInstance
     Properties:
@@ -99,9 +87,7 @@ Resources:
       Tags:
       - Key: Name
         Value: Master Database
-      VPCSecurityGroups: !If [Is-EC2-VPC, [!GetAtt [DBEC2SecurityGroup, GroupId]],
-        !Ref 'AWS::NoValue']
-      DBSecurityGroups: !If [Is-EC2-Classic, [!Ref 'DBSecurityGroup'], !Ref 'AWS::NoValue']
+      VPCSecurityGroups: [!GetAtt [DBEC2SecurityGroup, GroupId]]
     DeletionPolicy: Snapshot
   ReplicaDB:
     Type: AWS::RDS::DBInstance
@@ -112,9 +98,6 @@ Resources:
       - Key: Name
         Value: Read Replica Database
 Outputs:
-  EC2Platform:
-    Description: Platform in which this stack is deployed
-    Value: !If [Is-EC2-VPC, EC2-VPC, EC2-Classic]
   MasterJDBCConnectionString:
     Description: JDBC connection string for the master database
     Value: !Join ['', ['jdbc:mysql://', !GetAtt [MasterDB, Endpoint.Address], ':',
